@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛博八字批命 - Crypto Fortune Teller</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔮</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #050505;
+            color: #00ff41;
+            font-family: 'Courier New', Courier, monospace;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* CRT Scanline Effect */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 9999;
+            animation: flicker 0.15s infinite;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.27861; }
+            50% { opacity: 0.96019; }
+            100% { opacity: 0.24387; }
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            border: 2px solid #ff9500;
+            padding: 40px;
+            background: rgba(5, 5, 5, 0.95);
+            box-shadow: 0 0 30px rgba(255, 149, 0, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .ascii-art {
+            text-align: center;
+            font-size: 12px;
+            line-height: 12px;
+            margin-bottom: 20px;
+            color: #ff9500;
+            text-shadow: 0 0 10px #ff9500;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #ff9500;
+            text-shadow: 0 0 20px #ff9500;
+            letter-spacing: 3px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #ff9500, 0 0 20px #ff9500; }
+            to { text-shadow: 0 0 20px #ff9500, 0 0 30px #ff9500, 0 0 40px #ff9500; }
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .nav-links {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .nav-links a {
+            color: #00ff41;
+            text-decoration: none;
+            margin: 0 15px;
+            padding: 8px 15px;
+            border: 1px solid #00ff41;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: #00ff41;
+            color: #000;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #ff9500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: #000;
+            border: 1px solid #ff9500;
+            color: #ff9500;
+            padding: 12px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #00ff41;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+        }
+
+        button {
+            width: 100%;
+            background: #ff9500;
+            color: #000;
+            border: 2px solid #ff9500;
+            padding: 15px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #000;
+            color: #ff9500;
+            box-shadow: 0 0 20px rgba(255, 149, 0, 0.7);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 20px;
+            border: 2px solid #ff9500;
+            background: #000;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-container.show {
+            display: block;
+        }
+
+        .result-text {
+            color: #ff9500;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .error {
+            color: #ff0033;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .ascii-art {
+                font-size: 10px;
+                line-height: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <pre class="ascii-art">
+    .--.
+   /    \\
+   | 🔮  |
+   |______|
+  /|  ☯️  |\\
+ ( | 命运 | )
+   |______|
+        </pre>
+        
+        <h1>🔮 赛博八字批命 🔮</h1>
+        <p class="subtitle">Crypto Metaphysics Fortune Teller</p>
+
+        <div class="nav-links">
+            <a href="index.html">← 返回忏悔亭</a>
+        </div>
+
+        <form id="baziForm">
+            <div class="form-group">
+                <label for="modeSelect">[选择批命模式]</label>
+                <select id="modeSelect" style="width: 100%; background: #000; border: 1px solid #ff9500; color: #ff9500; padding: 12px; font-family: 'Courier New', Courier, monospace; font-size: 14px;">
+                    <option value="single">🔮 单独批命（看代币命运）</option>
+                    <option value="compatibility">💞 人币合盘（看你和币的姻缘）</option>
+                </select>
+            </div>
+
+            <!-- 人币合盘模式下显示的用户信息输入 -->
+            <div id="userInfoSection" style="display: none; border: 1px solid #ff9500; padding: 20px; margin-bottom: 20px; background: rgba(255, 149, 0, 0.05);">
+                <p style="color: #ff9500; font-size: 14px; margin-bottom: 15px; text-align: center;">👨 填写您的八字信息</p>
+                
+                <div class="form-group">
+                    <label for="userName" style="color: #ff9500;">[姓名/昵称]</label>
+                    <input type="text" id="userName" placeholder="e.g., 张三" style="background: #000; border: 1px solid #ff9500; color: #ff9500; width: 100%; padding: 10px; font-family: 'Courier New', Courier, monospace; font-size: 14px;">
+                </div>
+
+                <div class="form-group">
+                    <label for="userBirthDate" style="color: #ff9500;">[出生日期]</label>
+                    <input type="date" id="userBirthDate" style="background: #000; border: 1px solid #ff9500; color: #ff9500; width: 100%; padding: 10px; font-family: 'Courier New', Courier, monospace; font-size: 14px;">
+                </div>
+
+                <div class="form-group">
+                    <label for="userBirthTime" style="color: #ff9500;">[出生时间（可选）]</label>
+                    <input type="time" id="userBirthTime" placeholder="07:00" style="background: #000; border: 1px solid #ff9500; color: #ff9500; width: 100%; padding: 10px; font-family: 'Courier New', Courier, monospace; font-size: 14px;">
+                </div>
+
+                <p style="color: #666; font-size: 11px; margin-top: 10px;">
+                    💡 提示：出生日期用于计算属相和五行。时间越详细，批命越准确。
+                </p>
+            </div>
+
+            <div class="form-group">
+                <label for="tokenInput">[输入代币名称或合约地址]</label>
+                <input type="text" id="tokenInput" name="tokenInput" placeholder="e.g., DOGE, 0x123..., PEPE" required>
+            </div>
+
+            <button type="submit" id="submitBtn">
+                🔮 开始批命
+            </button>
+        </form>
+
+        <div id="resultContainer" class="result-container">
+            <div id="resultText" class="result-text"></div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('baziForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const resultContainer = document.getElementById('resultContainer');
+        const resultText = document.getElementById('resultText');
+        const tokenInput = document.getElementById('tokenInput');
+        const modeSelect = document.getElementById('modeSelect');
+
+        const userInfoSection = document.getElementById('userInfoSection');
+        const userName = document.getElementById('userName');
+        const userBirthDate = document.getElementById('userBirthDate');
+        const userBirthTime = document.getElementById('userBirthTime');
+
+        // Update button text and show/hide user info based on mode
+        modeSelect.addEventListener('change', (e) => {
+            if (e.target.value === 'compatibility') {
+                submitBtn.textContent = '💞 开始合盘';
+                userInfoSection.style.display = 'block';
+            } else {
+                submitBtn.textContent = '🔮 开始批命';
+                userInfoSection.style.display = 'none';
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Reset and show loading
+            resultContainer.classList.remove('show');
+            submitBtn.disabled = true;
+            
+            const mode = modeSelect.value;
+            submitBtn.textContent = mode === 'compatibility' ? '💞 合盘中...' : '🔮 通灵中...';
+
+            try {
+                // 准备请求数据
+                const requestData = {
+                    tokenInput: tokenInput.value,
+                    mode: mode
+                };
+
+                // 如果是合盘模式，添加用户信息
+                if (mode === 'compatibility') {
+                    if (!userName.value || !userBirthDate.value) {
+                        alert('⚠️ 人币合盘模式需要填写姓名和出生日期！');
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = '💞 开始合盘';
+                        return;
+                    }
+
+                    requestData.userInfo = {
+                        name: userName.value,
+                        birthDate: userBirthDate.value,
+                        birthTime: userBirthTime.value || '12:00'
+                    };
+                }
+
+                const response = await fetch('/api/bazi', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+
+                const data = await response.json();
+                
+                // Show result with typewriter effect
+                resultContainer.classList.add('show');
+                await typeWriter(data.reading);
+
+            } catch (error) {
+                console.error('Error:', error);
+                resultContainer.classList.add('show');
+                resultText.className = 'result-text error';
+                resultText.textContent = '[ERROR]: 通灵失败。大师正在打坐，请稍后再试。';
+            } finally {
+                submitBtn.disabled = false;
+                const mode = modeSelect.value;
+                submitBtn.textContent = mode === 'compatibility' ? '💞 开始合盘' : '🔮 开始批命';
+            }
+        });
+
+        // Typewriter effect
+        async function typeWriter(text) {
+            resultText.className = 'result-text';
+            resultText.textContent = '';
+            
+            for (let i = 0; i < text.length; i++) {
+                resultText.textContent += text.charAt(i);
+                await new Promise(resolve => setTimeout(resolve, 15));
+            }
+        }
+    </script>
+</body>
+</html>
+

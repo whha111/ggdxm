@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROOF OF SIN PROTOCOL</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚠️</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #050505;
+            color: #00ff41;
+            font-family: 'Courier New', Courier, monospace;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* CRT Scanline Effect */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 9999;
+            animation: flicker 0.15s infinite;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.27861; }
+            5% { opacity: 0.34769; }
+            10% { opacity: 0.23604; }
+            15% { opacity: 0.90626; }
+            20% { opacity: 0.18128; }
+            25% { opacity: 0.83891; }
+            30% { opacity: 0.65583; }
+            35% { opacity: 0.67807; }
+            40% { opacity: 0.26559; }
+            45% { opacity: 0.84693; }
+            50% { opacity: 0.96019; }
+            55% { opacity: 0.08594; }
+            60% { opacity: 0.20313; }
+            65% { opacity: 0.71988; }
+            70% { opacity: 0.53455; }
+            75% { opacity: 0.37288; }
+            80% { opacity: 0.71428; }
+            85% { opacity: 0.70419; }
+            90% { opacity: 0.7003; }
+            95% { opacity: 0.36108; }
+            100% { opacity: 0.24387; }
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            border: 2px solid #00ff41;
+            padding: 40px;
+            background: rgba(5, 5, 5, 0.95);
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .ascii-art {
+            text-align: center;
+            font-size: 10px;
+            line-height: 10px;
+            margin-bottom: 20px;
+            color: #ff0033;
+            text-shadow: 0 0 10px #ff0033;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px #00ff41;
+            letter-spacing: 3px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41; }
+            to { text-shadow: 0 0 20px #00ff41, 0 0 30px #00ff41, 0 0 40px #00ff41; }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #00ff41;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            background: #000;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 12px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            border-color: #ff0033;
+            box-shadow: 0 0 10px rgba(255, 0, 51, 0.5);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            background: #ff0033;
+            color: #000;
+            border: 2px solid #ff0033;
+            padding: 15px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:hover {
+            background: #000;
+            color: #ff0033;
+            box-shadow: 0 0 20px rgba(255, 0, 51, 0.7);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        button::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(0, 255, 65, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 20px;
+            border: 2px solid #00ff41;
+            background: #000;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-container.show {
+            display: block;
+        }
+
+        .result-text {
+            color: #00ff41;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .error {
+            color: #ff0033;
+        }
+
+        .loading {
+            text-align: center;
+            color: #ff0033;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.3; }
+        }
+
+        #shareBtn {
+            margin-top: 20px;
+            background: #333;
+            border-color: #666;
+            color: #00ff41;
+        }
+
+        #shareBtn:hover {
+            background: #00ff41;
+            color: #000;
+            border-color: #00ff41;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.7);
+        }
+
+        /* Hall of Shame Styles */
+        .hall-of-shame {
+            margin-top: 60px;
+            padding: 30px;
+            border: 2px solid #ff0033;
+            background: rgba(0, 0, 0, 0.8);
+            box-shadow: 0 0 30px rgba(255, 0, 51, 0.3);
+        }
+
+        .hall-of-shame h2 {
+            text-align: center;
+            font-size: 24px;
+            color: #ff0033;
+            text-shadow: 0 0 20px #ff0033;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            animation: glow-red 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow-red {
+            from { text-shadow: 0 0 10px #ff0033, 0 0 20px #ff0033; }
+            to { text-shadow: 0 0 20px #ff0033, 0 0 30px #ff0033, 0 0 40px #ff0033; }
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .leaderboard-table thead {
+            background: rgba(255, 0, 51, 0.2);
+        }
+
+        .leaderboard-table th {
+            padding: 12px;
+            text-align: left;
+            color: #ff0033;
+            border: 1px solid #ff0033;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .leaderboard-table td {
+            padding: 12px;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            font-size: 14px;
+        }
+
+        .leaderboard-table tr {
+            transition: all 0.3s;
+        }
+
+        .leaderboard-table tbody tr:hover {
+            background: rgba(0, 255, 65, 0.1);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.3);
+        }
+
+        .rank-cell {
+            text-align: center;
+            font-weight: bold;
+            color: #ff0033;
+        }
+
+        .rank-1 { color: #FFD700; text-shadow: 0 0 10px #FFD700; }
+        .rank-2 { color: #C0C0C0; text-shadow: 0 0 10px #C0C0C0; }
+        .rank-3 { color: #CD7F32; text-shadow: 0 0 10px #CD7F32; }
+
+        .loading-leaderboard {
+            text-align: center;
+            padding: 20px;
+            color: #00ff41;
+            animation: blink 1s infinite;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .ascii-art {
+                font-size: 8px;
+                line-height: 8px;
+            }
+
+            .leaderboard-table {
+                font-size: 11px;
+            }
+
+            .leaderboard-table th,
+            .leaderboard-table td {
+                padding: 8px 4px;
+            }
+
+            .hall-of-shame {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <pre class="ascii-art">
+        ___
+       /   \\
+      | RIP |
+      |_____|
+     /|     |\\
+    ( |     | )
+      |     |
+      |_____|
+     /|##!##|\\
+    ( |##!##| )
+      |##!##|
+    __|##!##|__
+   /   REKT   \\
+        </pre>
+        
+        <h1>⚠ PROOF OF SIN PROTOCOL ⚠</h1>
+
+        <div style="text-align: center; margin-bottom: 20px;">
+            <a href="bazi.html" style="color: #ff9500; text-decoration: none; border: 1px solid #ff9500; padding: 8px 15px; transition: all 0.3s;" onmouseover="this.style.background='#ff9500'; this.style.color='#000'" onmouseout="this.style.background='transparent'; this.style.color='#ff9500'">
+                🔮 赛博八字批命
+            </a>
+        </div>
+
+        <form id="confessionForm">
+            <div class="form-group">
+                <label for="username">[ENTER YOUR NICKNAME] (for Hall of Shame)</label>
+                <input type="text" id="username" name="username" placeholder="e.g., DegenApe420" maxlength="30">
+            </div>
+
+            <div class="form-group">
+                <label for="lossAmount">[ENTER TOTAL LOSS AMOUNT]</label>
+                <input type="text" id="lossAmount" name="lossAmount" placeholder="e.g., $5000" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confession">[CONFESS YOUR SIN]</label>
+                <textarea id="confession" name="confession" placeholder="Tell the Cyber Priest your story..." required></textarea>
+            </div>
+
+            <button type="submit" id="submitBtn">
+                FORGIVE ME FATHER
+            </button>
+        </form>
+
+        <div id="resultContainer" class="result-container">
+            <div id="resultText" class="result-text"></div>
+        </div>
+
+        <button id="shareBtn" style="display: none;">
+            📸 MINT IMAGE TICKET (SHARE)
+        </button>
+
+        <!-- Hall of Shame Leaderboard -->
+        <div class="hall-of-shame">
+            <h2>🏆 HALL OF SHAME 🏆</h2>
+            <p style="text-align: center; color: #666; margin-bottom: 20px; font-size: 12px;">
+                [TOP DONORS TO THE CRYPTO GODS]
+            </p>
+            <div id="leaderboardLoading" class="loading-leaderboard">
+                LOADING SINNERS...
+            </div>
+            <table class="leaderboard-table" id="leaderboardTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">RANK</th>
+                        <th style="width: 25%;">SINNER</th>
+                        <th style="width: 25%;">DONATION</th>
+                        <th style="width: 40%;">NEW CAREER</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardBody">
+                    <!-- Data will be inserted here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <script>
+        // ==================== SUPABASE CONFIGURATION ====================
+        // TODO: Replace with your actual Supabase credentials
+        const SUPABASE_URL = 'YOUR_SUPABASE_URL_HERE';  // e.g., https://xxxxx.supabase.co
+        const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY_HERE';  // Your anon/public key
+        
+        // Initialize Supabase client
+        let supabase = null;
+        if (SUPABASE_URL !== 'YOUR_SUPABASE_URL_HERE' && SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY_HERE') {
+            supabase = supabase_js.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+
+        // ==================== DOM ELEMENTS ====================
+        const form = document.getElementById('confessionForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const resultContainer = document.getElementById('resultContainer');
+        const resultText = document.getElementById('resultText');
+        const usernameInput = document.getElementById('username');
+        const lossAmount = document.getElementById('lossAmount');
+        const confession = document.getElementById('confession');
+        const shareBtn = document.getElementById('shareBtn');
+        const leaderboardLoading = document.getElementById('leaderboardLoading');
+        const leaderboardTable = document.getElementById('leaderboardTable');
+        const leaderboardBody = document.getElementById('leaderboardBody');
+
+        // Store the current roast data
+        let currentRoastData = null;
+
+        // ==================== SUPABASE FUNCTIONS ====================
+        
+        // Load Hall of Shame leaderboard
+        async function loadLeaderboard() {
+            if (!supabase) {
+                leaderboardLoading.textContent = '[SUPABASE NOT CONFIGURED]';
+                return;
+            }
+
+            try {
+                const { data, error } = await supabase
+                    .from('hall_of_shame')
+                    .select('*')
+                    .order('loss_amount', { ascending: false })
+                    .limit(10);
+
+                if (error) throw error;
+
+                // Hide loading, show table
+                leaderboardLoading.style.display = 'none';
+                leaderboardTable.style.display = 'table';
+
+                // Clear existing rows
+                leaderboardBody.innerHTML = '';
+
+                if (data.length === 0) {
+                    leaderboardBody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #666;">NO SINNERS YET... BE THE FIRST!</td></tr>';
+                    return;
+                }
+
+                // Populate table
+                data.forEach((entry, index) => {
+                    const row = document.createElement('tr');
+                    row.className = 'fade-in';
+                    
+                    const rank = index + 1;
+                    let rankClass = 'rank-cell';
+                    if (rank === 1) rankClass += ' rank-1';
+                    else if (rank === 2) rankClass += ' rank-2';
+                    else if (rank === 3) rankClass += ' rank-3';
+
+                    // Format loss amount
+                    const lossAmountNum = parseFloat(entry.loss_amount);
+                    const formattedLoss = lossAmountNum >= 1000 
+                        ? `$${(lossAmountNum / 1000).toFixed(1)}K`
+                        : `$${lossAmountNum}`;
+
+                    row.innerHTML = `
+                        <td class="${rankClass}">#${rank}</td>
+                        <td>${escapeHtml(entry.username)}</td>
+                        <td style="color: #ff0033; font-weight: bold;">${formattedLoss}</td>
+                        <td style="font-size: 12px;">${escapeHtml(entry.job_title)}</td>
+                    `;
+                    
+                    leaderboardBody.appendChild(row);
+                });
+
+            } catch (error) {
+                console.error('Error loading leaderboard:', error);
+                leaderboardLoading.textContent = '[ERROR LOADING SINNERS]';
+            }
+        }
+
+        // Save to Hall of Shame
+        async function saveToHallOfShame(username, lossAmount, jobTitle, confession) {
+            if (!supabase) {
+                console.log('Supabase not configured, skipping save');
+                return;
+            }
+
+            try {
+                // Extract numeric value from loss amount
+                const numericLoss = parseFloat(lossAmount.replace(/[^0-9.]/g, '')) || 0;
+
+                const { data, error } = await supabase
+                    .from('hall_of_shame')
+                    .insert([
+                        {
+                            username: username || 'Anonymous',
+                            loss_amount: numericLoss,
+                            job_title: jobTitle,
+                            confession: confession
+                        }
+                    ]);
+
+                if (error) throw error;
+
+                console.log('Successfully saved to Hall of Shame!');
+                
+                // Reload leaderboard after 1 second
+                setTimeout(() => {
+                    loadLeaderboard();
+                }, 1000);
+
+            } catch (error) {
+                console.error('Error saving to Hall of Shame:', error);
+            }
+        }
+
+        // Extract job title from AI roast
+        function extractJobTitle(roastText) {
+            // Try to extract from [JOB ASSIGNMENT]: or similar patterns
+            const jobMatch = roastText.match(/\[JOB ASSIGNMENT\]:?\s*(.+?)(?:\n|$)/i);
+            if (jobMatch) {
+                return jobMatch[1].trim().replace(/\*\*/g, '');
+            }
+
+            // Try to extract from "Chief of..." or similar patterns
+            const titleMatch = roastText.match(/(Chief|Manager|Technician|Curator|Specialist|Assistant|Intern)[^.!?\n]+/i);
+            if (titleMatch) {
+                return titleMatch[0].trim();
+            }
+
+            // Default titles
+            const defaults = [
+                'Fry Cook (Level 0)',
+                'Drive-Thru Operator',
+                'McFlurry Machine Apprentice',
+                'Trash Bag Specialist',
+                'Napkin Folder'
+            ];
+            return defaults[Math.floor(Math.random() * defaults.length)];
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(unsafe) {
+            return unsafe
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // ==================== FORM SUBMISSION ====================
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Reset and show loading
+            resultContainer.classList.remove('show');
+            shareBtn.style.display = 'none';
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⚡ CONNECTING TO GOD... ⚡';
+
+            try {
+                const response = await fetch('/api/roast', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        lossAmount: lossAmount.value,
+                        confession: confession.value
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+
+                const data = await response.json();
+                
+                // Store roast data
+                currentRoastData = {
+                    username: usernameInput.value,
+                    lossAmount: lossAmount.value,
+                    roast: data.roast,
+                    confession: confession.value
+                };
+
+                // Show result with typewriter effect
+                resultContainer.classList.add('show');
+                await typeWriter(data.roast);
+
+                // Extract job title and save to Hall of Shame
+                const jobTitle = extractJobTitle(data.roast);
+                
+                // Save to database if username is provided
+                if (usernameInput.value.trim()) {
+                    await saveToHallOfShame(
+                        usernameInput.value.trim(),
+                        lossAmount.value,
+                        jobTitle,
+                        confession.value
+                    );
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                resultContainer.classList.add('show');
+                resultText.className = 'result-text error';
+                resultText.textContent = '[ERROR]: Connection to the Cyber Priest failed. The blockchain gods are not responding. Try again later.';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'FORGIVE ME FATHER';
+            }
+        });
+
+        // ==================== TYPEWRITER EFFECT ====================
+        
+        async function typeWriter(text) {
+            resultText.className = 'result-text';
+            resultText.textContent = '';
+            
+            for (let i = 0; i < text.length; i++) {
+                resultText.textContent += text.charAt(i);
+                await new Promise(resolve => setTimeout(resolve, 20));
+            }
+            
+            // Show share button after typewriter effect completes
+            shareBtn.style.display = 'block';
+        }
+
+        // ==================== SHARE FUNCTIONALITY ====================
+        
+        shareBtn.addEventListener('click', async () => {
+            try {
+                // Temporarily change button text
+                const originalText = shareBtn.textContent;
+                shareBtn.textContent = '⚡ GENERATING IMAGE...';
+                shareBtn.disabled = true;
+
+                // Use html2canvas to capture the result container
+                const canvas = await html2canvas(resultContainer, {
+                    backgroundColor: '#050505',
+                    scale: 2,
+                    logging: false,
+                    windowWidth: resultContainer.scrollWidth,
+                    windowHeight: resultContainer.scrollHeight
+                });
+
+                // Convert canvas to blob
+                canvas.toBlob((blob) => {
+                    // Create download link
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.download = 'my_sin_ticket.png';
+                    link.href = url;
+                    link.click();
+                    
+                    // Cleanup
+                    URL.revokeObjectURL(url);
+                    
+                    // Reset button
+                    shareBtn.textContent = originalText;
+                    shareBtn.disabled = false;
+                }, 'image/png');
+
+            } catch (error) {
+                console.error('Error generating image:', error);
+                alert('[ERROR]: Failed to generate image. Please try again.');
+                shareBtn.disabled = false;
+            }
+        });
+
+        // ==================== INITIALIZE ====================
+        
+        // Load leaderboard on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLeaderboard();
+        });
+
+        // Easter egg: Matrix rain effect on triple click
+        let clickCount = 0;
+        document.addEventListener('click', () => {
+            clickCount++;
+            if (clickCount === 3) {
+                document.body.style.animation = 'none';
+                setTimeout(() => {
+                    document.body.style.animation = '';
+                }, 10);
+                clickCount = 0;
+            }
+        });
+    </script>
+
+    <!-- html2canvas library for image generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</body>
+</html>

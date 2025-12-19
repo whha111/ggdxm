@@ -1,0 +1,24 @@
+{
+  "name": "proof-of-sin-protocol",
+  "version": "1.0.0",
+  "description": "A Crypto Confessional Booth where users confess their crypto losses and receive divine roasts from a Savage Cyber Priest",
+  "main": "index.html",
+  "scripts": {
+    "start": "node server.js",
+    "test-api": "node test-api.js",
+    "dev": "vercel dev",
+    "build": "echo 'No build step needed'",
+    "deploy": "vercel"
+  },
+  "keywords": [
+    "crypto",
+    "web3",
+    "ai",
+    "roast",
+    "cyberpunk"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {}
+}
